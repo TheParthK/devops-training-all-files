@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  web:
+    image: node:16-alpine
+    container_name: my-app-01-docker-compose-container
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./:/app
+    working_dir: /app
+    command: sh -c "npm install && npm start"
+    networks:
+      - app-network
+networks:
+  app-network:
+    driver: bridge
+
+
+  # sudo apt install docker-compose

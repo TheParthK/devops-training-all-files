@@ -1,0 +1,32 @@
+# This file overrides docker-compose.yml for development
+# It's automatically used when you run docker-compose up
+
+version: '3.8'
+
+services:
+  app:
+    # Build with verbose output
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - MAVEN_OPTS=-X
+    
+    # Expose debug port
+    ports:
+      - "8888:8888"
+      - "5005:5005"  # Java debug port
+    
+    # More verbose environment
+    environment:
+      JAVA_OPTS: "-Xmx512m -Xms256m -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+    
+    # Watch for code changes (development)
+    volumes:
+      - ./src:/app/src
+      - app-logs:/app/logs
+
+  db:
+    # Development database settings
+    environment:
+      MYSQL_LOG_CONSOLE: 1

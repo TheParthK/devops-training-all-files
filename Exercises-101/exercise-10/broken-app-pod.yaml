@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-app
+  labels:
+    app: broken-app
+spec:
+  containers:
+  - name: broken-app-container
+    image: mysql:8
+    ports:
+    - containerPort: 3306
+      name: mysql
+    env:
+    - name: MYSQL_ROOT_PASSWORD
+      value: password

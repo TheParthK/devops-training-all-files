@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployement
+metadata: 
+  name: nginx-web-deployement
+  labels: nginx-web
+    app: nginx-web
+    environment: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx-web
+  template:
+    metadata:
+      labels:
+        app: nginx-web
+        tier: frontend
+    spec:
+      container:
+      - name: nginx-web-container
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+          name: http

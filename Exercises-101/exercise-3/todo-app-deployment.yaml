@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-app
+  labels:
+    app: todo-app
+    environment: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: todo-app
+  template:
+    metadata:
+      labels:
+        app: todo-app
+        tier: frontend
+    spec:
+      containers:
+        - name: todo-app-container
+          image: node:18-alpine
+          command: ["sh", "-c", "while true; do echo 'Todo app running'; sleep 30; done"]
+          ports:
+            - containerPort: 80
+              name: http

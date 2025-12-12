@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: versioned-app
+  labels:
+    app: versioned-app
+    version: v1
+    environment: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: versioned-app
+  template:
+    metadata:
+      labels:
+        app: versioned-app
+        version: v1
+        tier: frontend
+    spec:
+      containers:
+        - name: versioned-app-container
+          image: httpd:2.4.57
+          ports:
+            - containerPort: 80
+              name: http

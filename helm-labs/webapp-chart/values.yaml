@@ -1,0 +1,44 @@
+# Default values for webapp-chart
+
+# Number of pod replicas
+replicaCount: 3
+
+# Container image configuration
+image:
+---
+
+## Step 4: Simplify the Chart (Clean Up)
+
+The default chart has too many files. Let's keep it simple!
+
+### 4.1: Delete Extra Files We Don't Need
+
+```bash
+# Windows
+cd simple-webapp\templates
+del hpa.yaml
+del ingress.yaml
+del serviceaccount.yaml
+rmdir /s /q tests
+---
+
+## Step 5: Customize the Settings
+
+### 5.1: Edit values.yaml - Make It Simple
+
+**Open `simple-webapp/values.yaml` in a text editor and replace everything with this simple version:**
+
+```yaml
+# How many nginx pods to run
+replicaCount: 2
+
+# Which container image to use
+image:
+  repository: nginx
+  tag: "1.25"
+
+# How to expose the service
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30100

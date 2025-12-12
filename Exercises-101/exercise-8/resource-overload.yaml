@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: resource-overloaded
+  labels:
+    app: resource-overloaded
+spec:
+  containers:
+    - name: python-container
+      image: python:3.11-slim
+      command: ["python", "-c", "import time; time.sleep(3600)"]
+      resources:
+        requests:
+          memory: "1Ti"
+          cpu: "1000"
+        limits:
+          memory: "1Ti"
+          cpu: "1000"

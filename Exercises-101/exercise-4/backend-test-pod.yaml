@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata: 
+  name: backend-test-pod
+  labels: 
+    app: backend-test
+    tier: be # catergorizing the pod
+spec: 
+  containers:
+  - name: backend-test-container
+    image: mongo:6

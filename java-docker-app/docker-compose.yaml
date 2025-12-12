@@ -1,0 +1,143 @@
+version: '3.8'
+
+services:
+  
+  # Java Spring Boot Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: java-app
+    
+    # Ports: external:internal
+    ports:
+      - "8888:8888"
+    
+    # Environment variables
+    environment:
+      # Database connection
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/javadb?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: javauser
+      SPRING_DATASOURCE_PASSWORD: javapassword
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      
+      # Application settings
+      SERVER_SERVLET_CONTEXT_PATH: /api
+      JAVA_OPTS: "-Xmx512m -Xms256m"
+    
+    # Wait for database to be healthy
+    depends_on:
+      db:
+        condition: service_healthy
+    
+    # Volume for application logs
+    volumes:
+      - app-logs:/app/logs
+      - ./src:/app/src  # Development mode (reload code changes)
+    
+    # Network connection
+    networks:
+      - app-network
+    
+    # Auto-restart policy
+    restart: unless-stopped
+    
+    # Resource limits (advanced!)
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    
+    # Health check for the application
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+  
+  
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: mysql-db
+    
+    # Environment variables for MySQL
+    environment:
+      # Root user password
+      MYSQL_ROOT_PASSWORD: rootpassword
+      
+      # Create database and user
+      MYSQL_DATABASE: javadb
+      MYSQL_USER: javauser
+      MYSQL_PASSWORD: javapassword
+      
+      # MySQL options (advanced!)
+      MYSQL_INITDB_SKIP_TZINFO: 1
+    
+    # Ports: external:internal
+    ports:
+      - "3306:3306"
+    
+    # Persistent data volume
+    volumes:
+      # Named volume for database files
+      - mysql-data:/var/lib/mysql
+      
+      # SQL init script (runs on first start)
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      
+      # Custom MySQL configuration
+      - ./my.cnf:/etc/mysql/conf.d/custom.cnf
+    
+    # Network connection
+    networks:
+      - app-network
+    
+    # Auto-restart policy
+    restart: unless-stopped
+    
+    # Health check for database
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "javauser", "-pjavapassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    
+    # Resource limits (advanced!)
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+
+
+# Define named volumes
+volumes:
+  mysql-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./mysql-data
+  
+  app-logs:
+    driver: local
+
+
+# Define networks
+networks:
+  app-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

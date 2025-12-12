@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+    environment: production
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+        tier: be
+    spec:
+      containers:
+        - name: backend-container
+          image: mongo:6
+          ports:
+            - containerPort: 27017
+              name: http

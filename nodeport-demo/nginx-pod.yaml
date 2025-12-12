@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod-101
+  labels:
+    app: nginx-101
+    environment: production
+spec:
+  containers:
+  - name: nginx-container-101
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+      name: http
+      protocol: TCP
